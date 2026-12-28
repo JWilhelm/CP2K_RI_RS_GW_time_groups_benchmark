@@ -1,0 +1,49 @@
+#!/usr/bin/env python3
+"""Run time of chi and Sigma_c against the number of ranks per time group (2 nodes)."""
+import csv
+from collections import defaultdict
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.ticker import FixedLocator, MultipleLocator, NullLocator
+
+plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["Liberation Sans", "Arial", "DejaVu Sans"],
+                     "font.size": 11, "mathtext.default": "it"})
+SYSTEMS = (("GW_WSe2_aug-TZVP_k12", "WSe$\\mathrm{_2}$, 12×12 k-points"),
+           ("GW_ZrO2_aug-SZV_k2", "ZrO$\\mathrm{_2}$, 2x2x2 k-points"))
+LAYOUTS = (("16", "tab:blue", "o"), ("64", "tab:red", "s"))
+
+times = defaultdict(list)
+for row in csv.DictReader(open("results.csv")):
+    if row["run"].startswith("runs_group_size/scan"):
+        key = row["system"], row["ranks_per_node"], int(row["ranks_per_time_group"])
+        times[key].append(float(row["compute_chi_s"]) + float(row["compute_Sigma_c_and_QP_s"]))
+
+figure, panels = plt.subplots(1, 2, figsize=(8.4, 3.7), sharey=True)
+for panel, (system, title), label in zip(panels, SYSTEMS, "ab"):
+    for ranks, color, marker in LAYOUTS:
+        sizes = sorted(size for s, r, size in times if s == system and r == ranks)
+        mean = [sum(times[system, ranks, size]) / len(times[system, ranks, size]) for size in sizes]
+        panel.plot(sizes, mean, color=color, marker=marker, label=f"{ranks} ranks per node")
+        whole_node = sizes.index(int(ranks))
+        panel.plot(sizes[whole_node], mean[whole_node], "o", ms=15, mfc="none", mec="black", mew=1.4,
+                   label="whole node: this pull request" if ranks == "64" else None)
+    panel.set_xscale("log", base=2)
+    panel.xaxis.set_major_locator(FixedLocator([2, 4, 8, 16, 32, 64, 128]))
+    panel.xaxis.set_minor_locator(NullLocator())
+    panel.xaxis.set_major_formatter(lambda value, _: f"{value:.0f}")
+    panel.yaxis.set_major_locator(MultipleLocator(10))
+    panel.yaxis.set_minor_locator(MultipleLocator(5))
+    panel.set_ylim(0, 50)
+    panel.grid(True, color="0.85", linewidth=0.5)
+    panel.grid(True, which="minor", color="0.93", linewidth=0.5)
+    panel.set_axisbelow(True)
+    panel.set_xlabel("MPI ranks per time group")
+    panel.set_title(title, fontsize=11)
+    panel.text(0.03, 0.96, f"({label})", transform=panel.transAxes, va="top")
+panels[0].set_ylabel("Run time of $χ$ and $Σ$ (s)")
+panels[0].legend(loc="upper center", bbox_to_anchor=(0.56, 0.99), frameon=True, fancybox=False, edgecolor="black",
+                 facecolor="white", framealpha=1, fontsize=9.5)
+figure.tight_layout()
+figure.savefig("group_size.png", dpi=200)

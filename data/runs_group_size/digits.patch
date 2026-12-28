@@ -1,0 +1,40 @@
+diff --git a/src/bandstructure/gw_utils.F b/src/bandstructure/gw_utils.F
+index 7aed76faf5..84c9b58902 100644
+--- a/src/bandstructure/gw_utils.F
++++ b/src/bandstructure/gw_utils.F
+@@ -4631,7 +4631,7 @@ CONTAINS
+          DO i_mo = 1, n_mo
+             IF (i_mo <= n_below) occ_vir = 'occ'
+             IF (i_mo > n_below) occ_vir = 'vir'
+-            WRITE (iunit, "(I5,3A,I5,4F16.3,F17.3,A)") i_mo, ' (', occ_vir, ') ', ikp_for_print, &
++            WRITE (iunit, "(I5,3A,I5,4F16.7,F17.7,A)") i_mo, ' (', occ_vir, ') ', ikp_for_print, &
+                eigenval_scf(i_mo)*evolt, &
+                Sigma_c_ikp_n_qp(i_mo)*evolt, &
+                Sigma_x_ikp_n(i_mo)*evolt, &
+diff --git a/src/bandstructure/post_scf_bandstructure_utils.F b/src/bandstructure/post_scf_bandstructure_utils.F
+index f2ed4aae60..9e039db56b 100644
+--- a/src/bandstructure/post_scf_bandstructure_utils.F
++++ b/src/bandstructure/post_scf_bandstructure_utils.F
+@@ -2829,11 +2829,11 @@ CONTAINS
+             IF (i_mo > n_occ_spinor) occ_vir = 'vir'
+             IF (PRESENT(eigenval_spinor_GW)) THEN
+                ! SCF+SOC and G0W0+SOC eigenvalues
+-               WRITE (iunit, "(I8,3A,I5,4F16.3,2F17.3)") i_mo, ' (', occ_vir, ') ', &
++               WRITE (iunit, "(I8,3A,I5,4F18.8,2F18.8)") i_mo, ' (', occ_vir, ') ', &
+                   ikp_for_file, eigenval_spinor(i_mo)*evolt, eigenval_spinor_GW(i_mo)*evolt
+             ELSE
+                ! SCF+SOC eigenvalues only
+-               WRITE (iunit, "(I8,3A,I5,4F16.3,F17.3)") i_mo, ' (', occ_vir, ') ', &
++               WRITE (iunit, "(I8,3A,I5,4F18.8,F18.8)") i_mo, ' (', occ_vir, ') ', &
+                   ikp_for_file, eigenval_spinor(i_mo)*evolt
+             END IF
+          END DO
+@@ -2879,7 +2879,7 @@ CONTAINS
+       CALL timeset(routineN, handle)
+ 
+       ! print format
+-      print_format = "(T2,3A,T68,F13.3)"
++      print_format = "(T2,3A,T64,F17.7)"
+ 
+       n_channel = 0
+       IF (PRESENT(eigenval_no_soc) .AND. bs_env%n_spin == 2) n_channel = 2

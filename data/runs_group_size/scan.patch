@@ -1,0 +1,158 @@
+diff --git a/src/bandstructure/gw_ri_rs_kp_utils.F b/src/bandstructure/gw_ri_rs_kp_utils.F
+index 86f92d1b97..6299da7c79 100644
+--- a/src/bandstructure/gw_ri_rs_kp_utils.F
++++ b/src/bandstructure/gw_ri_rs_kp_utils.F
+@@ -117,8 +117,61 @@ MODULE gw_ri_rs_kp_utils
+    ! A single stage may use stage_memory_share of the available memory.
+    REAL(KIND=dp), PARAMETER :: stage_memory_share = 0.5_dp
+ 
++   ! TEST ONLY, never for a pull request: group size and number of batches of the grid pairs from the
++   ! environment (GW_TEST_GROUP_SIZE, GW_TEST_BATCHES), 0: chosen by the code, -1: not read yet.
++   INTEGER, SAVE :: test_group_size = -1, test_batches = -1
++
+ CONTAINS
+ 
++! **************************************************************************************************
++!> \brief TEST ONLY: read the environment variables on rank 0 once and send them to all ranks.
++!> \param para_env ...
++! **************************************************************************************************
++   SUBROUTINE read_test_settings(para_env)
++      TYPE(mp_para_env_type), INTENT(IN)                 :: para_env
++
++      CHARACTER(LEN=20)                                  :: text
++      INTEGER                                            :: stat
++
++      IF (test_group_size >= 0) RETURN
++      test_group_size = 0
++      test_batches = 0
++      IF (para_env%mepos == 0) THEN
++         CALL GET_ENVIRONMENT_VARIABLE("GW_TEST_GROUP_SIZE", text, STATUS=stat)
++         IF (stat == 0) READ (text, *) test_group_size
++         CALL GET_ENVIRONMENT_VARIABLE("GW_TEST_BATCHES", text, STATUS=stat)
++         IF (stat == 0) READ (text, *) test_batches
++      END IF
++      CALL para_env%bcast(test_group_size, 0)
++      CALL para_env%bcast(test_batches, 0)
++   END SUBROUTINE read_test_settings
++
++! **************************************************************************************************
++!> \brief TEST ONLY: print how many (time point, batch) tasks every group does.
++!> \param bs_env ...
++!> \param quantity ...
++!> \param n_groups ...
++!> \param my_group ...
++!> \param times_per_batch ...
++!> \param n_slots number of slots of the schedule, larger than the number of time points if shared
++! **************************************************************************************************
++   SUBROUTINE print_test_schedule(bs_env, quantity, n_groups, my_group, times_per_batch, n_slots)
++      TYPE(post_scf_bandstructure_type), POINTER         :: bs_env
++      CHARACTER(LEN=*), INTENT(IN)                       :: quantity
++      INTEGER, INTENT(IN)                                :: n_groups, my_group, times_per_batch(:), &
++                                                            n_slots
++
++      INTEGER                                            :: tasks(0:n_groups - 1)
++
++      tasks(:) = 0
++      tasks(my_group) = SUM(times_per_batch)
++      CALL bs_env%para_env%max(tasks)
++      IF (bs_env%unit_nr <= 0) RETURN
++      WRITE (bs_env%unit_nr, '(T2,A,3(A,I0))') 'TEST '//quantity, ' groups ', n_groups, ' batches ', &
++         SIZE(times_per_batch), ' shared slots ', n_slots - bs_env%num_time_freq_points
++      WRITE (bs_env%unit_nr, '(T2,A,I0,A,*(1X,I0))') 'TEST '//quantity//' tasks, sum ', SUM(tasks), ', per group:', tasks
++   END SUBROUTINE print_test_schedule
++
+ ! **************************************************************************************************
+ !> \brief Set up the RI-RS k-point data of GW and RPA (references to bs_env, RI-RS grid, Z_lP(q))
+ !>        and the Bloch orbitals ψ_n(k, r_l) on the grid.
+@@ -505,6 +558,8 @@ CONTAINS
+          ! On a single node every group size keeps the exchanges local.
+          IF (node_size == n_world) node_size = 0
+       END IF
++      CALL read_test_settings(bs_env%para_env)
++      IF (test_group_size > 0) node_size = 0
+ 
+       z_bytes = complex_bytes*REAL(n_grid, dp)*REAL(n_aux, dp)
+       orbital_bytes = complex_bytes*REAL(n_grid, dp)*REAL(n_ao, dp)*REAL(bs_env%n_spin, dp)
+@@ -525,6 +580,7 @@ CONTAINS
+       IF (first_size == 0) first_size = MIN(2, MAX(1, n_world/2))
+       DO g = first_size, n_world, MAX(1, node_size)
+          IF (MODULO(n_world, g) /= 0) CYCLE
++         IF (test_group_size > 0 .AND. g /= test_group_size) CYCLE
+          n_groups = n_world/g
+          IF (n_groups > n_time) CYCLE
+          n_local_time = (n_time + n_groups - 1)/n_groups
+@@ -560,6 +616,10 @@ CONTAINS
+          IF (node_size > 0) limit = MIN(n_groups, (n_grid + 1)/2)
+          IF (g == n_world) limit = (n_grid + 1)/2
+          n_batches = 1
++         IF (test_batches > 0) THEN
++            limit = test_batches
++            n_batches = test_batches
++         END IF
+          prev_batches = 0
+          prev_peak = HUGE(0.0_dp)
+          DO
+@@ -585,6 +645,7 @@ CONTAINS
+          END DO
+          IF (peak <= budget .OR. g == n_world) EXIT
+       END DO
++      IF (g > n_world) CPABORT("TEST: this group size is not possible or needs too much memory")
+       group_size = g
+       IF (.NOT. chi) RETURN
+       IF (peak > budget) THEN
+@@ -897,6 +958,7 @@ CONTAINS
+          Z_time => bs_env%ri_rs_kp%Z_lP_q
+       END IF
+       CALL schedule_time_batches(bs_env%num_time_freq_points, n_groups, i_group, n_ll_batches, time_index, times_per_batch)
++      CALL print_test_schedule(bs_env, 'chi', n_groups, i_group, times_per_batch, SIZE(time_index))
+       n_time_local = MAXVAL(times_per_batch)
+       n_needed_local = SIZE(Z_time, 3)
+       CPASSERT(n_needed_local == q_counts(chi_env%mepos))
+@@ -1665,6 +1727,7 @@ CONTAINS
+ 
+       CALL schedule_time_batches(bs_env%num_time_freq_points, gwkp_env%ngroups, gwkp_env%my_group, n_ll_batches, &
+                                  time_index, times_per_batch, min_batches)
++      CALL print_test_schedule(bs_env, 'Sigma_c', gwkp_env%ngroups, gwkp_env%my_group, times_per_batch, SIZE(time_index))
+       CALL start_time_loop_progress(bs_env, 'Σ_c(iτ)', 'k points of G and Σ_c', gwkp_env%ngroups, &
+                                     gwkp_env%group_env%num_pe, SUM(INT(times_per_batch, int_8))*INT(2*bs_env%n_spin, int_8)* &
+                                     INT(bs_env%nkp_scf_desymm + bs_env%nkp_bs_and_DOS, int_8))
+diff --git a/src/bandstructure/gw_utils.F b/src/bandstructure/gw_utils.F
+index 7aed76faf5..84c9b58902 100644
+--- a/src/bandstructure/gw_utils.F
++++ b/src/bandstructure/gw_utils.F
+@@ -4631,7 +4631,7 @@ CONTAINS
+          DO i_mo = 1, n_mo
+             IF (i_mo <= n_below) occ_vir = 'occ'
+             IF (i_mo > n_below) occ_vir = 'vir'
+-            WRITE (iunit, "(I5,3A,I5,4F16.3,F17.3,A)") i_mo, ' (', occ_vir, ') ', ikp_for_print, &
++            WRITE (iunit, "(I5,3A,I5,4F16.7,F17.7,A)") i_mo, ' (', occ_vir, ') ', ikp_for_print, &
+                eigenval_scf(i_mo)*evolt, &
+                Sigma_c_ikp_n_qp(i_mo)*evolt, &
+                Sigma_x_ikp_n(i_mo)*evolt, &
+diff --git a/src/bandstructure/post_scf_bandstructure_utils.F b/src/bandstructure/post_scf_bandstructure_utils.F
+index f2ed4aae60..9e039db56b 100644
+--- a/src/bandstructure/post_scf_bandstructure_utils.F
++++ b/src/bandstructure/post_scf_bandstructure_utils.F
+@@ -2829,11 +2829,11 @@ CONTAINS
+             IF (i_mo > n_occ_spinor) occ_vir = 'vir'
+             IF (PRESENT(eigenval_spinor_GW)) THEN
+                ! SCF+SOC and G0W0+SOC eigenvalues
+-               WRITE (iunit, "(I8,3A,I5,4F16.3,2F17.3)") i_mo, ' (', occ_vir, ') ', &
++               WRITE (iunit, "(I8,3A,I5,4F18.8,2F18.8)") i_mo, ' (', occ_vir, ') ', &
+                   ikp_for_file, eigenval_spinor(i_mo)*evolt, eigenval_spinor_GW(i_mo)*evolt
+             ELSE
+                ! SCF+SOC eigenvalues only
+-               WRITE (iunit, "(I8,3A,I5,4F16.3,F17.3)") i_mo, ' (', occ_vir, ') ', &
++               WRITE (iunit, "(I8,3A,I5,4F18.8,F18.8)") i_mo, ' (', occ_vir, ') ', &
+                   ikp_for_file, eigenval_spinor(i_mo)*evolt
+             END IF
+          END DO
+@@ -2879,7 +2879,7 @@ CONTAINS
+       CALL timeset(routineN, handle)
+ 
+       ! print format
+-      print_format = "(T2,3A,T68,F13.3)"
++      print_format = "(T2,3A,T64,F17.7)"
+ 
+       n_channel = 0
+       IF (PRESENT(eigenval_no_soc) .AND. bs_env%n_spin == 2) n_channel = 2
