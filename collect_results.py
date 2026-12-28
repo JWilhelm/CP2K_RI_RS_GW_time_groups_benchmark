@@ -20,7 +20,7 @@ with open("results.csv", "w", newline="") as output:
     for path in sorted(Path("data").rglob("run.out")):
         text = path.read_text(errors="replace")
         folder = path.parent.relative_to("data")
-        if folder.parts[0] == "runs":
+        if folder.parts[0] in ("runs", "runs_same_nodes"):
             nodes, layout = re.match(r"(\d+)_nodes_(\w+)", folder.parts[1]).groups()
         else:
             nodes, layout = (4, "16x8") if "shared" in folder.parts[1] else (2, folder.parts[1][5:])
