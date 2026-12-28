@@ -6,7 +6,7 @@ In periodic RI-RS GW, the MPI ranks are divided into groups. Each group computes
 
 ![Run time against group size](group_size.png)
 
-2 nodes, mean over the runs (one or two per point). The first point of each curve is the group size chosen by the current CP2K master of 28 December 2026.
+2 nodes, mean over the runs (one or two per point). Green diamonds: group size chosen by the CP2K master of 28 December 2026; black circles: chosen by the pull request.
 
 | Folder | Content |
 |---|---|

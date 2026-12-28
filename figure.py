@@ -11,7 +11,7 @@ from matplotlib.ticker import FixedLocator, MultipleLocator, NullLocator
 plt.rcParams.update({"font.family": "sans-serif", "font.sans-serif": ["Liberation Sans", "Arial", "DejaVu Sans"],
                      "font.size": 11, "mathtext.default": "it"})
 SYSTEMS = (("GW_WSe2_aug-TZVP_k12", "WSe$\\mathrm{_2}$, 12×12 k-points"),
-           ("GW_ZrO2_aug-SZV_k2", "ZrO$\\mathrm{_2}$, 2x2x2 k-points"))
+           ("GW_ZrO2_aug-SZV_k2", "ZrO$\\mathrm{_2}$, 2×2×2 k-points"))
 LAYOUTS = (("16", "tab:blue", "o"), ("64", "tab:red", "s"))
 
 times = defaultdict(list)
@@ -25,10 +25,13 @@ for panel, (system, title), label in zip(panels, SYSTEMS, "ab"):
     for ranks, color, marker in LAYOUTS:
         sizes = sorted(size for s, r, size in times if s == system and r == ranks)
         mean = [sum(times[system, ranks, size]) / len(times[system, ranks, size]) for size in sizes]
-        panel.plot(sizes, mean, color=color, marker=marker, label=f"{ranks} ranks per node")
+        panel.plot(sizes, mean, color=color, marker=marker, ms=6 if ranks == "16" else 5, label=f"{ranks} ranks per node")
+        last = ranks == LAYOUTS[-1][0]
+        panel.plot(sizes[0], mean[0], "D", ms=14, mfc="none", mec="tab:green", mew=1.6, ls="none",
+                   label="chosen by the current CP2K master" if last else None)
         whole_node = sizes.index(int(ranks))
-        panel.plot(sizes[whole_node], mean[whole_node], "o", ms=15, mfc="none", mec="black", mew=1.4,
-                   label="whole node: this pull request" if ranks == "64" else None)
+        panel.plot(sizes[whole_node], mean[whole_node], "o", ms=15, mfc="none", mec="black", mew=1.4, ls="none",
+                   label="chosen by this pull request (one node)" if last else None)
     panel.set_xscale("log", base=2)
     panel.xaxis.set_major_locator(FixedLocator([2, 4, 8, 16, 32, 64, 128]))
     panel.xaxis.set_minor_locator(NullLocator())
@@ -43,7 +46,7 @@ for panel, (system, title), label in zip(panels, SYSTEMS, "ab"):
     panel.set_title(title, fontsize=11)
     panel.text(0.03, 0.96, f"({label})", transform=panel.transAxes, va="top")
 panels[0].set_ylabel("Run time of $χ$ and $Σ$ (s)")
-panels[0].legend(loc="upper center", bbox_to_anchor=(0.56, 0.99), frameon=True, fancybox=False, edgecolor="black",
-                 facecolor="white", framealpha=1, fontsize=9.5)
+panels[0].legend(loc="upper center", bbox_to_anchor=(0.57, 0.99), frameon=True, fancybox=False, edgecolor="black",
+                 facecolor="white", framealpha=1, fontsize=9)
 figure.tight_layout()
 figure.savefig("group_size.png", dpi=200)
