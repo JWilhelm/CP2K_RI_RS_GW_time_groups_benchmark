@@ -1,6 +1,8 @@
 run,nodes,ranks_per_node,threads,system,ranks_per_time_group,compute_chi_s,compute_Sigma_c_and_QP_s,gather_group_columns_s,mp_alltoall_z11v_s,CP2K_s,memory_per_node_GB,G0W0_direct_gap_eV
 runs/1_nodes_16x8/GW_Si_aug-TZVP_k8/master_1,1,16,8,GW_Si_aug-TZVP_k8,2,12.416,25.773,0.729,3.149,571.156,103.16,3.212
+runs/1_nodes_16x8/GW_Si_aug-TZVP_k8/master_2,1,16,8,GW_Si_aug-TZVP_k8,2,12.431,25.837,0.690,3.161,569.289,102.91,3.212
 runs/1_nodes_16x8/GW_Si_aug-TZVP_k8/pr_1,1,16,8,GW_Si_aug-TZVP_k8,2,12.375,25.859,0.747,3.148,569.732,103.12,3.212
+runs/1_nodes_16x8/GW_Si_aug-TZVP_k8/pr_2,1,16,8,GW_Si_aug-TZVP_k8,2,12.492,25.901,0.723,3.183,570.572,103.37,3.212
 runs/1_nodes_16x8/GW_WSe2_aug-TZVP_k12/master_1,1,16,8,GW_WSe2_aug-TZVP_k12,2,8.853,20.530,0.518,2.731,417.224,81.87,2.253
 runs/1_nodes_16x8/GW_WSe2_aug-TZVP_k12/master_2,1,16,8,GW_WSe2_aug-TZVP_k12,2,8.911,20.594,0.508,2.688,417.458,79.64,2.253
 runs/1_nodes_16x8/GW_WSe2_aug-TZVP_k12/pr_1,1,16,8,GW_WSe2_aug-TZVP_k12,2,8.866,20.692,0.499,2.791,416.937,79.57,2.253
@@ -30,7 +32,9 @@ runs/2_nodes_16x8/GW_ZrO2_aug-SZV_k2/master_2,2,16,8,GW_ZrO2_aug-SZV_k2,2,2.676,
 runs/2_nodes_16x8/GW_ZrO2_aug-SZV_k2/pr_1,2,16,8,GW_ZrO2_aug-SZV_k2,16,2.966,5.547,,8.940,516.048,31.88,5.207
 runs/2_nodes_16x8/GW_ZrO2_aug-SZV_k2/pr_2,2,16,8,GW_ZrO2_aug-SZV_k2,16,3.022,5.470,,8.880,516.274,32.17,5.207
 runs/2_nodes_64x2/GW_Si_aug-TZVP_k8/master_1,2,64,2,GW_Si_aug-TZVP_k8,8,10.703,28.608,6.565,3.396,754.028,122.59,3.212
+runs/2_nodes_64x2/GW_Si_aug-TZVP_k8/master_2,2,64,2,GW_Si_aug-TZVP_k8,8,10.649,28.651,6.557,3.860,757.727,122.75,3.212
 runs/2_nodes_64x2/GW_Si_aug-TZVP_k8/pr_1,2,64,2,GW_Si_aug-TZVP_k8,64,5.491,25.800,0.181,3.482,752.538,111.86,3.212
+runs/2_nodes_64x2/GW_Si_aug-TZVP_k8/pr_2,2,64,2,GW_Si_aug-TZVP_k8,64,5.402,25.987,0.202,3.566,750.063,121.19,3.212
 runs/2_nodes_64x2/GW_WSe2_aug-TZVP_k12/master_1,2,64,2,GW_WSe2_aug-TZVP_k12,8,7.637,17.382,4.489,4.386,418.874,93.33,2.253
 runs/2_nodes_64x2/GW_WSe2_aug-TZVP_k12/master_2,2,64,2,GW_WSe2_aug-TZVP_k12,8,7.693,17.249,4.567,4.118,412.561,93.28,2.253
 runs/2_nodes_64x2/GW_WSe2_aug-TZVP_k12/pr_1,2,64,2,GW_WSe2_aug-TZVP_k12,64,7.243,17.266,0.225,10.156,410.113,84.47,2.253
@@ -75,10 +79,15 @@ runs_group_size/scan_16x8/GW_ZrO2_aug-SZV_k2/group_32_run_1,2,16,8,GW_ZrO2_aug-S
 runs_group_size/scan_16x8/GW_ZrO2_aug-SZV_k2/group_4_run_1,2,16,8,GW_ZrO2_aug-SZV_k2,4,1.723,3.097,0.535,2.486,513.329,31.72,5.2069092
 runs_group_size/scan_16x8/GW_ZrO2_aug-SZV_k2/group_8_run_1,2,16,8,GW_ZrO2_aug-SZV_k2,8,2.251,3.631,0.434,5.405,514.649,31.9,5.2069092
 runs_group_size/scan_64x2/GW_WSe2_aug-TZVP_k12/group_128_run_1,2,64,2,GW_WSe2_aug-TZVP_k12,128,11.176,22.311,,25.181,420.506,88.15,2.2525231
+runs_group_size/scan_64x2/GW_WSe2_aug-TZVP_k12/group_128_run_2,2,64,2,GW_WSe2_aug-TZVP_k12,128,11.050,22.191,,25.154,427.040,88.17,2.2525231
 runs_group_size/scan_64x2/GW_WSe2_aug-TZVP_k12/group_16_run_1,2,64,2,GW_WSe2_aug-TZVP_k12,16,7.317,15.839,3.702,4.659,412.058,84.57,2.2525231
+runs_group_size/scan_64x2/GW_WSe2_aug-TZVP_k12/group_16_run_2,2,64,2,GW_WSe2_aug-TZVP_k12,16,7.620,15.764,3.973,4.669,411.999,88.58,2.2525231
 runs_group_size/scan_64x2/GW_WSe2_aug-TZVP_k12/group_32_run_1,2,64,2,GW_WSe2_aug-TZVP_k12,32,6.641,16.044,2.093,5.840,409.906,87.35,2.2525231
+runs_group_size/scan_64x2/GW_WSe2_aug-TZVP_k12/group_32_run_2,2,64,2,GW_WSe2_aug-TZVP_k12,32,6.586,16.076,2.250,5.864,410.955,87.96,2.2525231
 runs_group_size/scan_64x2/GW_WSe2_aug-TZVP_k12/group_64_run_1,2,64,2,GW_WSe2_aug-TZVP_k12,64,7.194,16.746,0.204,10.134,410.758,88.65,2.2525231
+runs_group_size/scan_64x2/GW_WSe2_aug-TZVP_k12/group_64_run_2,2,64,2,GW_WSe2_aug-TZVP_k12,64,7.106,16.681,0.225,10.201,411.711,87.58,2.2525231
 runs_group_size/scan_64x2/GW_WSe2_aug-TZVP_k12/group_8_run_1,2,64,2,GW_WSe2_aug-TZVP_k12,8,8.063,17.260,4.736,3.663,424.119,89.81,2.2525231
+runs_group_size/scan_64x2/GW_WSe2_aug-TZVP_k12/group_8_run_2,2,64,2,GW_WSe2_aug-TZVP_k12,8,7.755,17.087,4.397,3.675,412.854,93.05,2.2525231
 runs_group_size/scan_64x2/GW_ZrO2_aug-SZV_k2/group_128_run_1,2,64,2,GW_ZrO2_aug-SZV_k2,128,16.208,28.704,,47.561,642.420,100.7,5.2069626
 runs_group_size/scan_64x2/GW_ZrO2_aug-SZV_k2/group_16_run_1,2,64,2,GW_ZrO2_aug-SZV_k2,16,2.980,5.400,0.343,11.560,605.399,100.5,5.2069626
 runs_group_size/scan_64x2/GW_ZrO2_aug-SZV_k2/group_32_run_1,2,64,2,GW_ZrO2_aug-SZV_k2,32,4.716,8.357,0.299,16.455,610.420,100.55,5.2069626
