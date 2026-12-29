@@ -5,8 +5,8 @@
 #SBATCH --exclusive
 source /etc/profile >/dev/null 2>&1
 module load chem CP2K/2026.2-foss-2025b-cpu >/dev/null 2>&1
-D=/scratch/hpc-prf-dyncrys/eprop2d1_Jan/96_pr7517_large_cases
-L=/scratch/hpc-prf-metdyn/eprop2d1_Jan/54_Claude/gw_p43_rpa_rirs_small_cell_full_kp/0000_build_otus_forces/libint_install
+D=$BENCHMARK_FOLDER
+L=$LIBINT_INSTALL
 export OMP_NUM_THREADS=8 OMP_PROC_BIND=close OMP_PLACES=cores OMP_STACKSIZE=256M OPENBLAS_NUM_THREADS=1; ulimit -s unlimited
 echo "nodes $SLURM_JOB_NODELIST"
 for T in before after; do

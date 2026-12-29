@@ -1,0 +1,22 @@
+diff --git a/src/bandstructure/gw_ri_rs_kp_utils.F b/src/bandstructure/gw_ri_rs_kp_utils.F
+index 5d3830ecba..522d7218a8 100644
+--- a/src/bandstructure/gw_ri_rs_kp_utils.F
++++ b/src/bandstructure/gw_ri_rs_kp_utils.F
+@@ -502,7 +502,7 @@ CONTAINS
+       ! The column broadcasts require equal-sized groups of consecutive world ranks.
+       ! With the world rank as key, the local rank must be its offset in that group.
+       node_size = 0
+-      IF (bs_env%do_gw .AND. n_world > 1) THEN
++      IF (.FALSE.) THEN
+          CALL node_env%from_split_type(bs_env%para_env, mp_comm_split_type_shared, key=bs_env%para_env%mepos)
+          node_size = node_env%num_pe
+          CALL bs_env%para_env%max(node_size)
+@@ -575,7 +575,7 @@ CONTAINS
+          ! At n_groups batches, each rank holds the same share of grid pairs per
+          ! batch as with one batch over all ranks, up to whole-column rounding.
+          limit = 1
+-         IF (node_size > 0) limit = MIN(n_groups, (n_grid + 1)/2)
++         IF (n_groups > 1) limit = MIN(n_groups, (n_grid + 1)/2)
+          IF (g == n_world) limit = (n_grid + 1)/2
+          n_batches = 1
+          prev_batches = 0
