@@ -38,5 +38,6 @@ panels[0].set_ylabel("Run time of the $G$$\\mathrm{_0}$$W$$\\mathrm{_0}$ calcula
 handles, labels = panels[0].get_legend_handles_labels()
 figure.legend(handles, labels, loc="upper center", ncol=2, frameon=True, fancybox=False, edgecolor="black",
               facecolor="white", framealpha=1, fontsize=10)
-figure.tight_layout(rect=(0, 0, 1, 0.91))
+figure.text(0.5, 0.855, "MgH$\\mathrm{_2}$, 11×11×16 k-points, 24 MPI ranks per node", ha="center", fontsize=10.5)
+figure.tight_layout(rect=(0, 0, 1, 0.87))
 figure.savefig("large.png", dpi=200)
